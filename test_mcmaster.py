@@ -211,6 +211,33 @@ def test_a_certificate_that_is_no_certificate_is_said(tmp_path):
         plugin["certificate_context"]("not base64 at all!", "")
 
 
+def _opened(**item):
+    """What the script answers 'open' with, run the way PartCAD runs it, with nobody logged in."""
+    request = dict(item, parameters={})
+    return runpy.run_path(os.path.join(_HERE, "mcmaster.py"), {"request": request}, run_name="open")["output"]
+
+
+def test_open_is_the_page_of_the_part():
+    assert _opened() == {"url": "https://www.mcmaster.com"}
+    assert _opened(vendor="mcmaster-carr", sku="91290a115") == {
+        "url": "https://www.mcmaster.com/91290A115",
+        "message": "McMaster-Carr's page of 91290A115",
+    }
+
+
+@pytest.mark.parametrize(
+    "vendor, sku, why",
+    [
+        ("mcmaster", "../orders", "../orders is not a McMaster-Carr part number"),
+        ("SKF", "608-2RSH", "McMaster-Carr sells by its own part numbers, not by SKF's 608-2RSH"),
+        # Another maker's that looks like one.
+        ("SKF", "91290A115", "McMaster-Carr sells by its own part numbers, not by SKF's 91290A115"),
+    ],
+)
+def test_open_with_another_number_is_the_site(vendor, sku, why):
+    assert _opened(vendor=vendor, sku=sku) == {"url": "https://www.mcmaster.com", "message": why}
+
+
 def test_partcad_runs_it_and_reads_the_answer_from_output():
     result = runpy.run_path(
         os.path.join(_HERE, "mcmaster.py"), init_globals={"request": {"key": "meta", "parameters": {}}}, run_name="get"

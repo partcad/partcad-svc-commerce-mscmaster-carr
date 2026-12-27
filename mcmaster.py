@@ -6,7 +6,7 @@
 """McMaster-Carr as a PartCAD store and catalogue, through McMaster-Carr's Product Information API.
 
 One script serves both of the package's plugins: the store provider 'mcmaster'
-(PartCAD asks it 'avail' and 'quote') and the repository 'mcmaster_repo' behind
+(PartCAD asks it 'avail', 'quote' and 'open') and the repository 'mcmaster_repo' behind
 //pub/svc/commerce/mcmaster/products (PartCAD asks it 'get'). What the two
 answer is distributor.py's; what this says is how McMaster-Carr is asked.
 
@@ -377,6 +377,20 @@ class McMaster(d.Distributor):
             return self.api().checked(response, what).body
         return None
 
+    # -- the store --
+
+    def page_of(self, vendor, sku):
+        """A part's page is the site and the part's number. There is no other number to look for: see 'find_mpn'."""
+        number = sku.upper()
+        if not self.is_own(vendor):
+            return {
+                "url": WEB,
+                "message": "McMaster-Carr sells by its own part numbers, not by %s's %s" % (vendor, sku),
+            }
+        if not PART_NUMBER.match(number):
+            return {"url": WEB, "message": "%s is not a McMaster-Carr part number" % sku}
+        return {"url": "%s/%s" % (WEB, number), "message": "McMaster-Carr's page of %s" % number}
+
     # -- logging in --
 
     def whoami(self, credentials):
@@ -427,5 +441,5 @@ def said(response):
 
 
 # Last, so that everything above is defined when PartCAD runs this.
-if __name__ in ("get", "login", "avail", "quote", "caps", "order"):
+if __name__ in ("get", "login", "avail", "quote", "caps", "order", "open"):
     output = d.run(McMaster, __name__, globals().get("request") or {}, globals().get("partcad_login"))
