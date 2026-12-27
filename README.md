@@ -45,7 +45,7 @@ pc supply open -p //pub/svc/commerce/mcmaster:mcmaster --vendor mcmaster --sku 9
 opens the part's page at mcmaster.com, in the browser `pc login` uses. **Find in...** on a part in
 PartCAD's editor extension does the same. Without a part, or with a number that is not
 McMaster-Carr's, mcmaster.com itself opens. This takes no login, does not subscribe the account to
-the part, and needs a PartCAD newer than 0.10.152.
+the part, and needs a PartCAD that has `pc supply open`.
 
 ## How McMaster-Carr is asked
 
